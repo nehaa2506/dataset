@@ -1,0 +1,53 @@
+%%writefile vector_add.cu
+#include <stdio.h>
+
+__global__ void add(int *a, int *b, int *c) {
+
+    int id = threadIdx.x;
+
+    c[id] = a[id] + b[id];
+}
+
+int main() {
+
+    int n = 5;
+
+    int a[5], b[5], c[5];
+
+    printf("Enter Vector A:\n");
+
+    for(int i=0; i<n; i++) {
+        scanf("%d",&a[i]);
+    }
+
+    printf("Enter Vector B:\n");
+
+    for(int i=0; i<n; i++) {
+        scanf("%d",&b[i]);
+    }
+
+    int *d_a, *d_b, *d_c;
+
+    cudaMalloc(&d_a, n*sizeof(int));
+    cudaMalloc(&d_b, n*sizeof(int));
+    cudaMalloc(&d_c, n*sizeof(int));
+
+    cudaMemcpy(d_a, a, n*sizeof(int), cudaMemcpyHostToDevice);
+    cudaMemcpy(d_b, b, n*sizeof(int), cudaMemcpyHostToDevice);
+
+    add<<<1,n>>>(d_a, d_b, d_c);
+
+    cudaMemcpy(c, d_c, n*sizeof(int), cudaMemcpyDeviceToHost);
+
+    printf("Result Vector:\n");
+
+    for(int i=0; i<n; i++) {
+        printf("%d ", c[i]);
+    }
+
+    cudaFree(d_a);
+    cudaFree(d_b);
+    cudaFree(d_c);
+
+    return 0;
+}
